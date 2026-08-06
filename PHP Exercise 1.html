@@ -1,0 +1,255 @@
+CREATE DATABASE afristaff_db;
+
+USE afristaff_db;
+
+CREATE TABLE staff (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    department VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO staff(first_name,last_name,department,email)
+VALUES
+('John','Smith','IT','john.smith@email.com'),
+('Sarah','Jones','Finance','sarah.jones@email.com'),
+('Michael','Brown','HR','michael.brown@email.com'),
+('Linda','White','Marketing','linda.white@email.com');
+<?php
+
+$host = "localhost";
+$user = "root";
+$password = "";
+$database = "afristaff_db";
+$port = 3307;
+
+$conn = mysqli_connect($host, $user, $password, $database, $port);
+
+if (!$conn) {
+    die("Connection failed: " . mysqli_connect_error());
+}
+
+?>
+<?php
+include 'config/db.php';
+
+$sql = "SELECT * FROM staff ORDER BY id ASC";
+$result = mysqli_query($conn, $sql);
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AfriStaff</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<h1>AfriStaff Employee Directory</h1>
+
+<a class="button" href="add.php">Add Staff Member</a>
+
+<table>
+
+<tr>
+    <th>ID</th>
+    <th>First Name</th>
+    <th>Last Name</th>
+    <th>Department</th>
+    <th>Email</th>
+    <th>Created</th>
+    <th>Actions</th>
+</tr>
+
+<?php
+
+if(mysqli_num_rows($result) > 0){
+
+while($row = mysqli_fetch_assoc($result)){
+?>
+
+<tr>
+
+<td><?php echo $row['id']; ?></td>
+
+<td><?php echo $row['first_name']; ?></td>
+
+<td><?php echo $row['last_name']; ?></td>
+
+<td><?php echo $row['department']; ?></td>
+
+<td><?php echo $row['email']; ?></td>
+
+<td><?php echo $row['created_at']; ?></td>
+
+<td>
+
+<a href="edit.php?id=<?php echo $row['id']; ?>">Edit</a> |
+
+<a href="delete.php?id=<?php echo $row['id']; ?>" onclick="return confirm('Delete this staff member?')">Delete</a>
+
+</td>
+
+</tr>
+
+<?php
+}
+}
+?>
+
+</table>
+
+</body>
+</html>
+<?php
+
+include 'config/db.php';
+
+if(isset($_POST['submit'])){
+
+$first = $_POST['first_name'];
+$last = $_POST['last_name'];
+$department = $_POST['department'];
+$email = $_POST['email'];
+
+$stmt = $conn->prepare("INSERT INTO staff(first_name,last_name,department,email)
+VALUES(?,?,?,?)");
+
+$stmt->bind_param("ssss",$first,$last,$department,$email);
+
+$stmt->execute();
+
+header("Location: index.php");
+exit();
+
+}
+
+?>
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Add Staff</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+<h2>Add Staff Member</h2>
+
+<form method="POST" action="add.php">
+
+<label>First Name</label>
+
+<input type="text" name="first_name" required>
+
+<label>Last Name</label>
+
+<input type="text" name="last_name" required>
+
+<label>Department</label>
+
+<input type="text" name="department" required>
+
+<label>Email</label>
+
+<input type="email" name="email" required>
+
+<input type="submit" name="submit" value="Save">
+
+</form>
+
+<p><a href="index.php">Back</a></p>
+
+</body>
+
+</html>
+<?php
+
+include 'config/db.php';
+
+$id = $_GET['id'];
+
+$stmt = $conn->prepare("DELETE FROM staff WHERE id=?");
+
+$stmt->bind_param("i",$id);
+
+$stmt->execute();
+
+header("Location:index.php");
+
+exit();
+
+?>
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background:#f4f4f4;
+    margin:40px;
+}
+
+h1,h2{
+    color:#333;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    margin-top:20px;
+}
+
+table th{
+    background:#0077cc;
+    color:white;
+    padding:12px;
+}
+
+table td{
+    padding:10px;
+    border:1px solid #ddd;
+}
+
+a{
+    color:#0077cc;
+    text-decoration:none;
+}
+
+.button{
+    display:inline-block;
+    padding:10px 15px;
+    background:#28a745;
+    color:white;
+    border-radius:5px;
+    margin-bottom:20px;
+}
+
+form{
+    width:400px;
+    background:white;
+    padding:20px;
+    border-radius:5px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:15px;
+    box-sizing:border-box;
+}
+
+input[type=submit]{
+    background:#0077cc;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+input[type=submit]:hover{
+    background:#005fa3;
+}
